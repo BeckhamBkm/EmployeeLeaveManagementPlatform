@@ -1,0 +1,78 @@
+﻿@model List<EmployeeLeaveManagementSystem.ViewModels.LeaveRequestListViewModel>
+
+@{
+    ViewData["Title"] = "Leave Requests";
+}
+
+<h2>Leave Requests</h2>
+
+<!-- Your filter form -->
+<form asp-action="Index" method="get" class="mb-3">
+    <div class="row">
+        <div class="col-md-4">
+            <label for="status">Status:</label>
+            <select name="status" id="status" class="form-control">
+                <option value="All" selected="@(ViewBag.Status == "All")">All</option>
+                <option value="Pending" selected="@(ViewBag.Status == "Pending")">Pending</option>
+                <option value="Approved" selected="@(ViewBag.Status == "Approved")">Approved</option>
+                <option value="Rejected" selected="@(ViewBag.Status == "Rejected")">Rejected</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="name">Employee Name:</label>
+            <input type="text" name="name" id="name" value="@ViewBag.Name" class="form-control" placeholder="Search by name..." />
+        </div>
+        <div class="col-md-4 align-self-end">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a asp-action="Create" class="btn btn-success">New Request</a>
+        </div>
+    </div>
+</form>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Employee</th>
+            <th>Leave Type</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Status</th>
+            <th>Submitted</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            var statusClass = item.Status switch
+            {
+                LeaveStatuses.APPROVED => "text-success fw-bold",
+                LeaveStatuses.REJECTED => "text-danger fw-bold",
+                LeaveStatuses.PENDING => "text-warning fw-bold",
+                _=> ""
+            };
+
+            <tr>
+                <td>@item.EmployeeName</td>
+                <td>@item.LeaveTypeName</td>
+                <td>@item.StartDate.ToShortDateString()</td>
+                <td>@item.EndDate.ToShortDateString()</td>
+                <td class="@statusClass">@item.Status</td>
+                <td>@item.CreatedDate.ToShortDateString()</td>
+                <td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Details</a>
+                    </td>
+                
+            </tr>
+        }
+    </tbody>
+</table>

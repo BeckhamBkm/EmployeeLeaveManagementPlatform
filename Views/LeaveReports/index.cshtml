@@ -1,0 +1,60 @@
+﻿@model List<EmployeeLeaveManagementSystem.ViewModels.LeaveBalanceReport>
+
+@{
+    ViewData["Title"] = "Leave Reports";
+}
+
+
+<h2>Leave Balance Report</h2>
+
+<form method="get" asp-action="Index">
+    <div class="row mb-4">
+
+        <div class="col-md-4">
+            <label class="form-label">Select Employee</label>
+
+            <select name="employeeId" class="form-select" asp-items="ViewBag.Employees">
+                <option value="">All Employees</option>
+            </select>
+        </div>
+
+        <div class="col-md-2 align-self-end">
+            <button type="submit" class="btn btn-primary w-100">
+                Generate Report
+            </button>
+        </div>
+
+    </div>
+</form>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Employee</th>
+            <th>Department</th>
+            <th>Leave Type</th>
+            <th>Total Entitled</th>
+            <th>Days Used</th>
+            <th>Days Remaining</th>
+            <th>Pending Requests</th>
+            <th>Dept Rank</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            var highlight = item.DaysRemaining <= 0 ? "table-danger" : "";
+
+            <tr class="@highlight">
+                <td>@item.EmployeeName</td>
+                <td>@item.Department</td>
+                <td>@item.LeaveType</td>
+                <td>@item.TotalEntitledDays</td>
+                <td>@item.DaysUsed</td>
+                <td>@item.DaysRemaining</td>
+                <td>@item.PendingRequests</td>
+                <td>@item.DepartmentLeaveRank</td>
+            </tr>
+        }
+    </tbody>
+</table>

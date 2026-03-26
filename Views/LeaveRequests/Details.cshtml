@@ -1,0 +1,77 @@
+﻿@model EmployeeLeaveManagementSystem.ViewModels.LeaveRequestDetailsViewModel
+
+@{
+    ViewData["Title"] = "Leave Request Details";
+}
+
+<h1 class="mb-4">Leave Request Details</h1>
+
+<div class="card">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3 fw-bold">Employee</dt>
+            <dd class="col-sm-9">@Model.EmployeeName</dd>
+
+            <dt class="col-sm-3 fw-bold">Leave Type</dt>
+            <dd class="col-sm-9">@Model.LeaveTypeName</dd>
+
+            <dt class="col-sm-3 fw-bold">Dates</dt>
+            <dd class="col-sm-9">
+                @Model.StartDate.ToShortDateString() — @Model.EndDate.ToShortDateString()
+            </dd>
+
+            <dt class="col-sm-3 fw-bold">Reason</dt>
+            <dd class="col-sm-9">@Model.Reason</dd>
+
+            <dt class="col-sm-3 fw-bold">Status</dt>
+            <dd class="col-sm-9">
+                <span class="badge
+                    @(Model.Status == LeaveStatuses.APPROVED ? "bg-success" :
+                                            Model.Status == LeaveStatuses.REJECTED ? "bg-danger" :
+                                            "bg-warning text-dark")">
+                    @Model.Status
+                </span>
+            </dd>
+
+            <dt class="col-sm-3 fw-bold">Submitted</dt>
+            <dd class="col-sm-9">@Model.CreatedDate.ToString("dd MMM yyyy HH:mm")</dd>
+
+            @if (Model.ReviewedDate.HasValue)
+            {
+                <dt class="col-sm-3 fw-bold">Reviewed By</dt>
+                <dd class="col-sm-9">
+                    @Model.ReviewedByName on @Model.ReviewedDate?.ToString("dd MMM yyyy HH:mm")
+                </dd>
+            }
+            @if (Model.Status == LeaveStatuses.PENDING)
+            {
+                <form asp-action="Approve" asp-route-id="@Model.Id" method="post" style="display:flex;">
+                    <button type="submit" class="btn btn-success">Approve</button>
+                </form>
+
+                <form asp-action="Reject" asp-route-id="@Model.Id" method="post" style="display:flex;">
+                    <button type="submit" class="btn btn-danger">Reject</button>
+                </form>
+            }
+        </dl>
+    </div>
+</div>
+
+<div class="mt-4">
+    @if (ViewBag.CanReview == true)
+    {
+        <form asp-action="Approve" asp-route-id="@Model.Id" method="post" class="d-inline">
+            <button type="submit" class="btn btn-success me-2">Approve</button>
+        </form>
+
+        <form asp-action="Reject" asp-route-id="@Model.Id" method="post" class="d-inline">
+            <button type="submit" class="btn btn-danger">Reject</button>
+        </form>
+    }
+
+    <a asp-action="Index" class="btn btn-secondary ms-3">Back to List</a>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
